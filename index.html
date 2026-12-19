@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>North America 2027 • Montreal &amp; New York</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          },
+          colors: {
+            canadared: '#D80621',
+            usnavy: '#0A3161',
+            usred: '#B31942',
+            slateink: '#1E293B',
+            ice: '#F8FAFC',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    #map { height: 440px; width: 100%; border-radius: 1rem; z-index: 1; }
+    @media (max-width: 640px) { #map { height: 320px; } }
+  </style>
+</head>
+<body class="bg-ice text-slateink antialiased selection:bg-canadared selection:text-white">
+
+  <!-- Canada & US Flag Ribbon -->
+  <div class="h-2 w-full flex">
+    <div class="w-1/4 bg-[#D80621]"></div>
+    <div class="w-1/4 bg-white"></div>
+    <div class="w-1/4 bg-[#0A3161]"></div>
+    <div class="w-1/4 bg-[#B31942]"></div>
+  </div>
+
+  <!-- Sticky Navigation -->
+  <nav class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <a href="#" class="font-serif text-lg sm:text-xl font-bold text-usnavy flex items-center gap-2">
+          <span>🇨🇦🇺🇸</span>
+          <span>Phil, Sandra, Alizeh &amp; Mathilda</span>
+        </a>
+        <div class="hidden md:flex items-center space-x-5 text-sm font-medium text-slate-700">
+          <a href="#overview" class="hover:text-canadared transition">Flights &amp; Stays</a>
+          <a href="#schedule" class="hover:text-canadared transition">Programme</a>
+          <a href="#gospel" class="hover:text-canadared transition">Gospel</a>
+          <a href="#food" class="hover:text-canadared transition">Food</a>
+          <a href="#cinemas" class="hover:text-canadared transition">Cinemas</a>
+          <a href="#map-section" class="hover:text-canadared transition">Map</a>
+          <a href="#budget" class="hover:text-canadared transition">Prices</a>
+          <a href="#links" class="hover:text-canadared transition">Bookings</a>
+        </div>
+        <button id="menu-btn" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 focus:outline-none" aria-label="Toggle menu">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <!-- Mobile Dropdown -->
+    <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-100 px-4 py-3 space-y-2 text-sm font-medium">
+      <a href="#overview" class="block py-1.5 text-slate-700 hover:text-canadared">Flights &amp; Stays</a>
+      <a href="#schedule" class="block py-1.5 text-slate-700 hover:text-canadared">14-Day Programme</a>
+      <a href="#gospel" class="block py-1.5 text-slate-700 hover:text-canadared">Sunday Gospel Choir</a>
+      <a href="#food" class="block py-1.5 text-slate-700 hover:text-canadared">Food &amp; Markets</a>
+      <a href="#cinemas" class="block py-1.5 text-slate-700 hover:text-canadared">Cinemas &amp; Listings</a>
+      <a href="#map-section" class="block py-1.5 text-slate-700 hover:text-canadared">Interactive Map</a>
+      <a href="#budget" class="block py-1.5 text-slate-700 hover:text-canadared">Prices &amp; Budget</a>
+      <a href="#links" class="block py-1.5 text-slate-700 hover:text-canadared">Recommended Sites</a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="relative bg-usnavy text-white overflow-hidden">
+    <div class="absolute inset-0">
+      <img
+        src="https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?auto=format&fit=crop&w=1600&q=80"
+        alt="New York City skyline"
+        class="w-full h-full object-cover opacity-35"
+      />
+      <div class="absolute inset-0 bg-gradient-to-t from-usnavy via-usnavy/70 to-transparent"></div>
+    </div>
+    <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+      <div class="flex flex-wrap items-center gap-2 mb-4">
+        <span class="inline-block px-3.5 py-1 rounded-full bg-canadared text-xs font-bold tracking-wider uppercase shadow">
+          🇨🇦 Montreal • 5–11 &amp; 16–18 Feb
+        </span>
+        <span class="inline-block px-3.5 py-1 rounded-full bg-usred text-xs font-bold tracking-wider uppercase shadow">
+          🇺🇸 New York • 11–16 Feb
+        </span>
+        <span class="inline-block px-3 py-1 rounded-full bg-white/20 backdrop-blur text-xs font-semibold tracking-wider uppercase">
+          5 – 18 February 2027 • 4 Travelers
+        </span>
+      </div>
+      <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight mb-4">
+        Montreal &amp; New York 2027 🇨🇦🇺🇸
+      </h1>
+      <p class="text-slate-200 text-base sm:text-lg max-w-2xl mb-8">
+        Winter adventure for <strong class="text-white">Phil, Sandra, Alizeh &amp; Mathilda</strong> — flying Air France from Paris (CDG) to Montreal, riding the scenic <strong class="text-white">Amtrak Adirondack</strong> to Manhattan, and exploring culture, gospel, cinema, and great food.
+      </p>
+      <div class="flex flex-wrap gap-3">
+        <a href="#schedule" class="px-5 py-3 rounded-xl bg-canadared hover:bg-canadared/90 text-white font-semibold text-sm transition shadow-lg">
+          View Full Programme
+        </a>
+        <a href="#budget" class="px-5 py-3 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur text-white font-semibold text-sm transition">
+          Prices &amp; Budget
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
+
+    <!-- Overview: Flights, Stays, Weather -->
+    <section id="overview" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <!-- Flights -->
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+        <div class="flex items-center gap-3 mb-3">
+          <span class="text-2xl">✈️</span>
+          <h2 class="font-serif text-xl font-bold text-usnavy">Air France Flights</h2>
+        </div>
+        <ul class="space-y-2.5 text-sm text-slate-700">
+          <li>
+            <strong>Outbound (Fri 5 Feb 2027):</strong><br />
+            <span class="font-semibold text-canadared">AF344</span> • Paris (CDG) → Montreal (YUL)<br />
+            <span class="text-xs text-slate-500">Duration: ~7h 50m • Aircraft: <strong>Boeing 777-200ER / 777-300ER</strong> (or A350-900)</span>
+          </li>
+          <li>
+            <strong>Return (Thu 18 Feb 2027):</strong><br />
+            <span class="font-semibold text-usnavy">AF343</span> • Montreal (YUL) → Paris (CDG)<br />
+            <span class="text-xs text-slate-500">Duration: ~6h 55m • Aircraft: <strong>Boeing 787-9 Dreamliner</strong> (or B777)</span>
+          </li>
+          <li class="pt-1 text-xs text-slate-500">
+            <strong>Amtrak Adirondack:</strong> Train 68 (11 Feb, 11:10 → 22:15) &amp; Train 69 (16 Feb). ~11h scenic Hudson Valley route.
+          </li>
+        </ul>
+      </div>
+
+      <!-- Accommodation -->
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+        <div class="flex items-center gap-3 mb-3">
+          <span class="text-2xl">🏨</span>
+          <h2 class="font-serif text-xl font-bold text-usnavy">Accommodation</h2>
+        </div>
+        <div class="space-y-3 text-sm text-slate-700">
+          <div>
+            <strong class="text-canadared">🇨🇦 5–11 Feb: Auberge Alternative</strong><br />
+            <span class="text-xs text-slate-500">358 Rue Saint-Pierre, Old Montreal</span><br />
+            Charming historic hostel/inn in Old Montreal, steps from Notre-Dame Basilica and Metro Square-Victoria–OACI.
+          </div>
+          <div>
+            <strong class="text-usnavy">🇺🇸 11–16 Feb: The Shoreham Hotel</strong><br />
+            <span class="text-xs text-slate-500">33 West 55th Street, Midtown Manhattan</span><br />
+            Boutique Midtown base between 5th &amp; 6th Ave — walking distance to Central Park, MoMA, and Fifth Ave.
+          </div>
+        </div>
+      </div>
+
+      <!-- Weather -->
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+        <div class="flex items-center gap-3 mb-3">
+          <span class="text-2xl">❄️</span>
+          <h2 class="font-serif text-xl font-bold text-usnavy">February Weather</h2>
+        </div>
+        <ul class="space-y-2.5 text-sm text-slate-700">
+          <li>
+            <strong class="text-canadared">Montreal:</strong> Highs <strong>-3°C to -4°C</strong>, Lows <strong>-12°C to -13°C</strong>. ~45 cm of snow; crisp, snowy winter wonderland.
+          </li>
+          <li>
+            <strong class="text-usnavy">New York City:</strong> Highs <strong>5°C to 7°C</strong>, Lows <strong>-3°C</strong>. ~11–16 cm snow; chilly &amp; breezy with occasional rain/snow.
+          </li>
+          <li class="pt-1 text-xs text-slate-500">
+            <strong>Pack:</strong> Heavy insulated coat, thermal base layers, wool hat, gloves, scarf, and waterproof grippy boots.
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 14-Day Programme -->
+    <section id="schedule" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <h2 class="font-serif text-3xl font-bold text-usnavy">Full Programme (5 – 18 Feb 2027)</h2>
+          <p class="text-slate-600 text-sm mt-1">Culture, iconic landmarks, winter walks, cinema, and food for all four travelers.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Montreal Part 1 -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border-t-4 border-canadared">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-serif text-xl font-bold text-canadared">🇨🇦 Montreal • 5 – 11 Feb</h3>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-red-50 text-canadared">Auberge Alternative</span>
+          </div>
+          <ul class="space-y-3 text-sm text-slate-700">
+            <li><strong>Fri 5 Feb (Arrival):</strong> Land YUL on AF344, 747 Express Bus to downtown, check in at Auberge Alternative, evening stroll in Old Montreal &amp; warm poutine.</li>
+            <li><strong>Sat 6 Feb (Old Montreal &amp; History):</strong> Notre-Dame Basilica (AURA light show), Pointe-à-Callière Archaeology Museum, Old Port skating rink, Rue Saint-Paul.</li>
+            <li><strong>Sun 7 Feb (Mount Royal &amp; Plateau):</strong> Walk/snowshoe up Mount Royal to Kondiaronk Belvedere, Beaver Lake, then Plateau-Mont-Royal &amp; Mile End bagels.</li>
+            <li><strong>Mon 8 Feb (Museums &amp; Underground City):</strong> Musée des Beaux-Arts (MBAM), explore RÉSO (Underground City) to stay warm, Place des Arts.</li>
+            <li><strong>Tue 9 Feb (Markets &amp; Biodome):</strong> Jean-Talon Market in Little Italy (maple taffy, cheeses), Montreal Biodome &amp; Botanical Garden greenhouses.</li>
+            <li><strong>Wed 10 Feb (Culture &amp; Cinema):</strong> Contemporary Art Museum (MAC) or McCord Stewart Museum, evening indie film at Cinéma du Parc or Cinéma Beaubien.</li>
+          </ul>
+        </div>
+
+        <!-- New York City -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border-t-4 border-usnavy">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-serif text-xl font-bold text-usnavy">🇺🇸 New York City • 11 – 16 Feb</h3>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-usnavy">The Shoreham</span>
+          </div>
+          <ul class="space-y-3 text-sm text-slate-700">
+            <li><strong>Thu 11 Feb (Amtrak Day):</strong> 11:10 AM Amtrak Adirondack from Montreal Central → arrive Moynihan Train Hall ~10:15 PM. Check in at The Shoreham (33 W 55th St).</li>
+            <li><strong>Fri 12 Feb (Statue of Liberty &amp; Downtown):</strong> Morning ferry to Statue of Liberty &amp; Ellis Island, Wall Street, 9/11 Memorial &amp; Museum, World Trade Center &amp; Oculus.</li>
+            <li><strong>Sat 13 Feb (Chinatown &amp; Brooklyn Bridge):</strong> Morning dim sum &amp; walk through Chinatown &amp; Little Italy, walk across Brooklyn Bridge to DUMBO, skyline views &amp; pizza.</li>
+            <li><strong>Sun 14 Feb (Harlem Gospel &amp; Central Park):</strong> <strong>Free authentic Harlem Gospel Choir</strong> (morning), afternoon walk through Central Park, MoMA or The Met.</li>
+            <li><strong>Mon 15 Feb (Midtown, High Line &amp; Cinema):</strong> Top of the Rock or Empire State Building, Chelsea Market &amp; High Line, evening film at Film Forum or Metrograph.</li>
+            <li><strong>Tue 16 Feb (Return to Montreal):</strong> Morning coffee on 5th Ave, Amtrak Adirondack back to Montreal.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Montreal Return -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h3 class="font-serif text-lg font-bold text-canadared">🇨🇦 Montreal Finale • 16 – 18 Feb</h3>
+          <p class="text-sm text-slate-600 mt-1">
+            Arrive back in Montreal on 16 Feb. Use 17 Feb for last-minute souvenirs (maple syrup, local crafts), Quartier des Spectacles, and a farewell dinner before flying home on <strong>AF343 (Thu 18 Feb)</strong>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Free Authentic Sunday Gospel Choir -->
+    <section id="gospel" class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+      <div class="flex items-center gap-3 mb-4">
+        <span class="text-2xl">🎶</span>
+        <h2 class="font-serif text-2xl font-bold text-usnavy">Free Authentic Sunday Gospel Choir (Sun 14 Feb)</h2>
+      </div>
+      <p class="text-sm text-slate-700 mb-5">
+        Attending a Sunday morning worship service in Harlem is <strong>free</strong> (not a ticketed show) and deeply moving. Here are the best welcoming churches:
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5 text-sm">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <h3 class="font-bold text-usnavy">First Corinthian Baptist Church</h3>
+          <p class="text-xs text-slate-500 mb-2">1912 Adam Clayton Powell Jr. Blvd</p>
+          <p class="text-slate-700">Housed in a former grand movie theater; energetic, youthful congregation and an extraordinary choir.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <h3 class="font-bold text-usnavy">Abyssinian Baptist Church</h3>
+          <p class="text-xs text-slate-500 mb-2">132 Odell Clark Place</p>
+          <p class="text-slate-700">Historic 1808 church with a world-famous choir. Check their website for current Sunday visitor seating rules.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <h3 class="font-bold text-usnavy">Bethel Gospel Assembly</h3>
+          <p class="text-xs text-slate-500 mb-2">2 East 120th St</p>
+          <p class="text-slate-700">Very warm, spirited service filled with music and joy. Great for visitors looking for an authentic welcome.</p>
+        </div>
+      </div>
+      <div class="p-4 rounded-xl bg-blue-50 border border-blue-200 text-xs sm:text-sm text-slate-700">
+        <strong>Visitor Etiquette:</strong> Arrive 30–45 minutes early (services usually 8:00 AM or 10:00–11:00 AM), dress smart-casual ("Sunday best"), stay for the full 1.5–2h service, <strong>no photos or videos</strong> inside, and bring <strong>$10–$20 cash per person</strong> for the offering plate.
+      </div>
+    </section>
+
+    <!-- Food & Markets -->
+    <section id="food" class="space-y-6">
+      <div>
+        <h2 class="font-serif text-3xl font-bold text-usnavy">Food &amp; Culinary Must-Tries</h2>
+        <p class="text-slate-600 text-sm mt-1">From Montreal smoked meat and bagels to Chinatown dumplings and Brooklyn pizza.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+          <h3 class="font-serif text-xl font-bold text-canadared mb-3">🇨🇦 Montreal</h3>
+          <ul class="space-y-2 text-sm text-slate-700">
+            <li><strong>Schwartz's Deli:</strong> Iconic Montreal smoked meat sandwich on rye (~$15–$20 CAD).</li>
+            <li><strong>St-Viateur &amp; Fairmount Bagels:</strong> Wood-fired, honey-boiled bagels in Mile End (~$1.50 CAD each).</li>
+            <li><strong>La Banquise:</strong> 24/7 poutine institution with 30+ varieties (~$15–$22 CAD).</li>
+            <li><strong>Jean-Talon Market:</strong> Covered winter market for Quebec cheeses, charcuterie, and maple treats.</li>
+            <li><strong>Crew Collective &amp; Café:</strong> Stunning former 1920s bank hall in Old Montreal for coffee &amp; pastries.</li>
+          </ul>
+        </div>
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+          <h3 class="font-serif text-xl font-bold text-usnavy mb-3">🇺🇸 New York City</h3>
+          <ul class="space-y-2 text-sm text-slate-700">
+            <li><strong>Chinatown:</strong> Vanessa's Dumpling House (cheap &amp; delicious), Joe's Shanghai (soup dumplings), Xi'an Famous Foods (hand-pulled noodles).</li>
+            <li><strong>NY Pizza:</strong> Joe's Pizza (Greenwich Village classic slice ~$4 USD) &amp; Juliana's in DUMBO after Brooklyn Bridge.</li>
+            <li><strong>Katz's Delicatessen:</strong> Legendary Lower East Side pastrami on rye (~$28 USD, huge portion to share).</li>
+            <li><strong>Chelsea Market:</strong> Indoor food hall with tacos, lobster rolls, and bakeries — ideal before walking the High Line.</li>
+            <li><strong>Bagels &amp; Diners:</strong> Ess-a-Bagel or Russ &amp; Daughters for lox &amp; cream cheese.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cinemas & Listing Websites -->
+    <section id="cinemas" class="space-y-6">
+      <div>
+        <h2 class="font-serif text-3xl font-bold text-usnavy">Cinemas &amp; Listing Websites</h2>
+        <p class="text-slate-600 text-sm mt-1">Independent, repertory, and art-house cinemas in both cities, plus where to check showtimes.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+          <h3 class="font-serif text-xl font-bold text-canadared mb-3">🎬 Montreal Cinemas</h3>
+          <ul class="space-y-2 text-sm text-slate-700 mb-4">
+            <li><strong>Cinéma du Parc:</strong> Beloved art-house &amp; foreign film hub downtown.</li>
+            <li><strong>Cinéma Beaubien:</strong> Vintage neighborhood theater for Quebecois &amp; international cinema.</li>
+            <li><strong>Cinéma Moderne:</strong> Intimate Mile End screening room with a cozy café-bar.</li>
+            <li><strong>Cinémathèque québécoise:</strong> Film archive, retrospectives, and rare prints.</li>
+            <li><strong>Cinéma du Musée:</strong> Art-house screenings inside the Museum of Fine Arts.</li>
+          </ul>
+          <div class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl">
+            <strong>Listings:</strong>
+            <a href="https://cinemacinema.ca/" target="_blank" class="text-canadared underline ml-1">cinemacinema.ca</a> •
+            <a href="https://www.cinematheque.qc.ca/" target="_blank" class="text-canadared underline ml-1">cinematheque.qc.ca</a> •
+            <a href="https://cultmontreal.com/" target="_blank" class="text-canadared underline ml-1">cultmontreal.com</a>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+          <h3 class="font-serif text-xl font-bold text-usnavy mb-3">🎬 New York Cinemas</h3>
+          <ul class="space-y-2 text-sm text-slate-700 mb-4">
+            <li><strong>Film Forum:</strong> NYC's premier non-profit repertory &amp; indie cinema (West Village).</li>
+            <li><strong>Metrograph:</strong> Stylish Lower East Side theater with 35mm prints, restaurant &amp; bookstore.</li>
+            <li><strong>IFC Center:</strong> Greenwich Village indie hub in a historic former church.</li>
+            <li><strong>Film at Lincoln Center:</strong> Upper West Side home for international auteur cinema.</li>
+            <li><strong>Nitehawk Cinema:</strong> Williamsburg/Prospect Park dine-in indie theater.</li>
+          </ul>
+          <div class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl">
+            <strong>Listings:</strong>
+            <a href="https://www.screenslate.com/" target="_blank" class="text-usnavy underline ml-1">screenslate.com</a> (gold standard) •
+            <a href="https://filmforum.org/" target="_blank" class="text-usnavy underline ml-1">filmforum.org</a> •
+            <a href="https://metrograph.com/" target="_blank" class="text-usnavy underline ml-1">metrograph.com</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Map -->
+    <section id="map-section" class="space-y-4">
+      <div>
+        <h2 class="font-serif text-3xl font-bold text-usnavy">Interactive Route &amp; Landmarks Map</h2>
+        <p class="text-slate-600 text-sm mt-1">Click any pin for details across Montreal and New York City.</p>
+      </div>
+      <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200">
+        <div id="map"></div>
+      </div>
+    </section>
+
+    <!-- Prices & Budget -->
+    <section id="budget" class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-6">
+      <div>
+        <h2 class="font-serif text-3xl font-bold text-usnavy">Estimated Prices &amp; Budget</h2>
+        <p class="text-slate-600 text-sm mt-1">Approximate costs per person and for the group of 4 (excluding flights &amp; hotels already booked).</p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 text-slate-500 text-xs uppercase">
+              <th class="py-3 pr-4">Item</th>
+              <th class="py-3 pr-4">Per Person</th>
+              <th class="py-3">For 4 People</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-slate-700">
+            <tr>
+              <td class="py-3 pr-4 font-medium">Amtrak Adirondack (Return MTL ↔ NYC)</td>
+              <td class="py-3 pr-4">$160 – $280 USD</td>
+              <td class="py-3">$640 – $1,120 USD</td>
+            </tr>
+            <tr>
+              <td class="py-3 pr-4 font-medium">Montreal Transit (STM 7-day / 747 Bus)</td>
+              <td class="py-3 pr-4">~$31 CAD + $11 CAD</td>
+              <td class="py-3">~$168 CAD</td>
+            </tr>
+            <tr>
+              <td class="py-3 pr-4 font-medium">NYC Subway (OMNY 7-day cap)</td>
+              <td class="py-3 pr-4">$34 USD</td>
+              <td class="py-3">$136 USD</td>
+            </tr>
+            <tr>
+              <td class="py-3 pr-4 font-medium">Statue of Liberty &amp; Ellis Island Ferry</td>
+              <td class="py-3 pr-4">~$25 USD</td>
+              <td class="py-3">~$100 USD</td>
+            </tr>
+            <tr>
+              <td class="py-3 pr-4 font-medium">9/11 Museum / Top of the Rock / MoMA</td>
+              <td class="py-3 pr-4">$30 – $45 USD each</td>
+              <td class="py-3">$120 – $180 USD each</td>
+            </tr>
+            <tr>
+              <td class="py-3 pr-4 font-medium">Harlem Sunday Gospel Choir</td>
+              <td class="py-3 pr-4">Free ($10–$20 offering)</td>
+              <td class="py-3">Free ($40–$80 offering)</td>
+            </tr>
+            <tr>
+              <td class="py-3 pr-4 font-medium">Cinema Tickets (Montreal / NYC)</td>
+              <td class="py-3 pr-4">$14 CAD / $18 USD</td>
+              <td class="py-3">$56 CAD / $72 USD</td>
+            </tr>
+            <tr>
+              <td class="py-3 pr-4 font-medium">Food &amp; Cafés (Daily Estimate)</td>
+              <td class="py-3 pr-4">$45 – $70 / day</td>
+              <td class="py-3">$180 – $280 / day</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Recommended Booking Sites -->
+    <section id="links" class="space-y-4">
+      <h2 class="font-serif text-3xl font-bold text-usnavy">Recommended Booking &amp; Info Sites</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+        <a href="https://www.airfrance.fr/" target="_blank" class="block p-4 bg-white rounded-xl border border-slate-200 hover:border-usnavy transition">
+          <strong class="text-usnavy">Air France (AF344 / AF343) →</strong>
+          <p class="text-xs text-slate-500 mt-1">Manage bookings, seats, and baggage.</p>
+        </a>
+        <a href="https://www.amtrak.com/adirondack-train" target="_blank" class="block p-4 bg-white rounded-xl border border-slate-200 hover:border-usnavy transition">
+          <strong class="text-usnavy">Amtrak Adirondack →</strong>
+          <p class="text-xs text-slate-500 mt-1">Book Montreal ↔ New York Train 68/69.</p>
+        </a>
+        <a href="https://www.cityexperiences.com/new-york/city-cruises/statue/" target="_blank" class="block p-4 bg-white rounded-xl border border-slate-200 hover:border-usnavy transition">
+          <strong class="text-usnavy">Statue City Cruises →</strong>
+          <p class="text-xs text-slate-500 mt-1">Official Statue of Liberty &amp; Ellis Island ferry.</p>
+        </a>
+        <a href="https://www.911memorial.org/" target="_blank" class="block p-4 bg-white rounded-xl border border-slate-200 hover:border-usnavy transition">
+          <strong class="text-usnavy">9/11 Memorial &amp; Museum →</strong>
+          <p class="text-xs text-slate-500 mt-1">Timed entry tickets for the museum.</p>
+        </a>
+        <a href="https://www.stm.info/en" target="_blank" class="block p-4 bg-white rounded-xl border border-slate-200 hover:border-canadared transition">
+          <strong class="text-canadared">STM Montreal Transit →</strong>
+          <p class="text-xs text-slate-500 mt-1">747 Airport Bus &amp; Metro passes.</p>
+        </a>
+        <a href="https://new.mta.info/" target="_blank" class="block p-4 bg-white rounded-xl border border-slate-200 hover:border-usnavy transition">
+          <strong class="text-usnavy">MTA New York →</strong>
+          <p class="text-xs text-slate-500 mt-1">Subway maps &amp; contactless OMNY info.</p>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-usnavy text-slate-300 py-8 text-center text-xs">
+    <p>North America 2027 • Phil, Sandra, Alizeh &amp; Mathilda • 🇨🇦 Montreal &amp; 🇺🇸 New York</p>
+  </footer>
+
+  <script>
+    // Mobile menu toggle
+    const menuBtn = document.getElementById('menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    menuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    // Leaflet Map centered between Montreal and NYC
+    const map = L.map('map').setView([43.2, -73.8], 6);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    const locations = [
+      { coords: [45.5017, -73.5540], title: '🇨🇦 Auberge Alternative (Old Montreal)', desc: 'Base 5–11 Feb & 16–18 Feb' },
+      { coords: [45.5000, -73.5667], title: '🇨🇦 Montreal Central Station', desc: 'Amtrak Adirondack departure/arrival' },
+      { coords: [45.5088, -73.5878], title: '🇨🇦 Mount Royal Belvedere', desc: 'Iconic winter viewpoint' },
+      { coords: [40.7623, -73.9765], title: '🇺🇸 The Shoreham Hotel (33 W 55th St)', desc: 'NYC Base 11–16 Feb' },
+      { coords: [40.7516, -73.9936], title: '🇺🇸 Moynihan Train Hall (Penn Station)', desc: 'Amtrak arrival/departure' },
+      { coords: [40.8089, -73.9482], title: '🇺🇸 Harlem Gospel Churches', desc: 'Sunday 14 Feb free gospel service' },
+      { coords: [40.7158, -73.9970], title: '🇺🇸 Chinatown & Little Italy', desc: 'Dumplings, noodles & bakeries' },
+      { coords: [40.7061, -73.9969], title: '🇺🇸 Brooklyn Bridge & DUMBO', desc: 'Walk across the bridge' },
+      { coords: [40.7115, -74.0134], title: '🇺🇸 World Trade Center & 9/11 Memorial', desc: 'Oculus & Memorial Pools' },
+      { coords: [40.6892, -74.0445], title: '🇺🇸 Statue of Liberty', desc: 'Official ferry from Battery Park' }
+    ];
+
+    locations.forEach(loc => {
+      L.marker(loc.coords).addTo(map)
+        .bindPopup(`<strong>${loc.title}</strong><br>${loc.desc}`);
+    });
+  </script>
+</body>
+</html>
