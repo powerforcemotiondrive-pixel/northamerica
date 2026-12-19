@@ -34,7 +34,7 @@
     @media (max-width: 640px) { #map { height: 320px; } }
   </style>
 </head>
-<body class="bg-ice text-slateink antialiased selection:bg-canadared selection:text-white">
+<body class="bg-ice text-slateink antialiased overflow-x-hidden selection:bg-canadared selection:text-white">
 
   <!-- Canada & US Flag Ribbon -->
   <div class="h-2 w-full flex">
@@ -48,7 +48,7 @@
   <nav class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-16">
-        <a href="#" class="font-serif text-lg sm:text-xl font-bold text-usnavy flex items-center gap-2">
+        <a href="#" class="font-serif text-base sm:text-xl font-bold text-usnavy flex items-center gap-2 truncate">
           <span>🇨🇦🇺🇸</span>
           <span>Phil, Sandra, Alizeh &amp; Mathilda</span>
         </a>
@@ -364,7 +364,7 @@
         <p class="text-slate-600 text-sm mt-1">Approximate costs per person and for the group of 4 (excluding flights &amp; hotels already booked).</p>
       </div>
       <div class="overflow-x-auto">
-        <table class="w-full text-left text-sm border-collapse">
+        <table class="w-full min-w-[480px] text-left text-sm border-collapse">
           <thead>
             <tr class="border-b border-slate-200 text-slate-500 text-xs uppercase">
               <th class="py-3 pr-4">Item</th>
@@ -461,6 +461,9 @@
     const mobileMenu = document.getElementById('mobile-menu');
     menuBtn.addEventListener('click', () => {
       mobileMenu.classList.toggle('hidden');
+    });
+    mobileMenu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
     });
 
     // Leaflet Map centered between Montreal and NYC
